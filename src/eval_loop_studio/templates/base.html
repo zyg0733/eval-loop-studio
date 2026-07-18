@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在本机运行有界生成循环，并检查每次尝试的确定性收据。">
+  <title>{{ title }} | EvalLoop Studio</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body data-page="{{ page }}"{% if run_id %} data-run-id="{{ run_id }}"{% endif %}>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="wordmark" href="/" aria-label="EvalLoop Studio 首页">EvalLoop Studio</a>
+      <nav aria-label="主要导航">
+        <a href="/">新建运行</a>
+      </nav>
+    </div>
+  </header>
+  {% block main %}{% endblock %}
+</body>
+</html>

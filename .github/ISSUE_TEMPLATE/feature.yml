@@ -1,0 +1,38 @@
+name: 功能建议
+description: 建议一个符合项目边界的改进
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先说明用户问题。联网、代码执行、多租户或无人值守能力必须同时说明威胁模型。
+  - type: checkboxes
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，没有找到重复建议。
+          required: true
+        - label: 我理解当前项目是本机单用户教学 alpha。
+          required: true
+  - type: textarea
+    attributes:
+      label: 用户问题
+      description: 谁在什么情况下遇到什么问题？
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 建议结果
+      description: 描述可观察行为，不必先规定内部实现。
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 验证方式
+      description: 如何确定功能正确、预算受控且不会扩大权限？
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 替代方案与风险
+      description: 已考虑哪些替代方案？会改变哪些安全、隐私、成本或恢复合同？

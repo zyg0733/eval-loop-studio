@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 私密安全报告
+    url: https://github.com/zyg0733/eval-loop-studio/security/advisories/new
+    about: 未公开漏洞不要提交公开 Issue。
+  - name: Pydantic AI 官方文档
+    url: https://pydantic.dev/docs/ai/
+    about: 先确认问题属于 EvalLoop Studio 还是上游框架。

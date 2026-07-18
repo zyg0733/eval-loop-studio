@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block main %}
+<main id="main-content" class="page-shell" tabindex="-1">
+  <header class="run-heading">
+    <div>
+      <p class="page-intro__label">运行详情</p>
+      <h1>验证收据</h1>
+    </div>
+    <p class="run-id">运行 ID <code id="run-id">{{ run_id }}</code></p>
+  </header>
+
+  <section id="status-band" class="status-band status--info" aria-labelledby="status-title">
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <h2 id="status-title"><span id="status-word">正在读取</span></h2>
+      <p id="status-description">正在从本地账本读取运行状态。</p>
+    </div>
+    <div class="status-band__budget">
+      <p id="budget-text">已用 0 / 0 次尝试</p>
+      <p id="next-step">请稍候。</p>
+    </div>
+    <button id="cancel-run" class="button button--danger" type="button" hidden>取消运行</button>
+  </section>
+  <div id="run-error" class="error-summary" hidden>
+    <p id="run-error-message"></p>
+    <a id="run-error-action" href="/" hidden>返回新建运行</a>
+  </div>
+
+  <section class="limitations limitations--detail" aria-labelledby="detail-limitations-title">
+    <h2 id="detail-limitations-title">能力边界</h2>
+    <p>确定性规则只能证明候选满足所列检查。</p>
+    <ul>
+      <li>检查不能证明事实正确性或内容安全性。</li>
+      <li>产品不执行代码，也不修改文件。</li>
+      <li>产品不访问网页或 MCP。</li>
+    </ul>
+    <p><a href="/tutorial">阅读完整教程</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="attempts-title">
+    <div class="section-heading-row">
+      <div>
+        <h2 id="attempts-title">尝试时间线</h2>
+        <p class="help-text">收据按尝试号排列，持久化后不可编辑。</p>
+      </div>
+      <a class="button button--secondary" href="/">新建运行</a>
+    </div>
+    <p id="attempt-empty" class="empty-state">尚未发出模型请求。</p>
+    <div id="attempt-timeline" class="attempt-timeline"></div>
+  </section>
+
+  <section class="panel candidate-panel" aria-labelledby="candidate-title">
+    <h2 id="candidate-title">最新候选纯文本</h2>
+    <p class="help-text">此区域不解析 HTML 或 Markdown。超长内容<span class="help-text__phrase">可横向滚动查看</span>。</p>
+    <pre id="candidate-output" aria-labelledby="candidate-title" data-candidate-state="absent">尚无候选</pre>
+  </section>
+</main>
+{% endblock %}

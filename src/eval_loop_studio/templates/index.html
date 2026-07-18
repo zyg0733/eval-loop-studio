@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block main %}
+<main id="main-content" class="page-shell" tabindex="-1">
+  <header class="page-intro">
+    <p class="page-intro__label">本地验证工作台</p>
+    <h1>把模型候选变成<span class="cjk-phrase">可检查</span>的收据</h1>
+    <p>设定一个目标、确定性检查和最多 5 次外层尝试。<span class="cjk-phrase">宿主验证器</span>决定何时停止。</p>
+  </header>
+
+  <section class="limitations" aria-labelledby="limitations-title">
+    <h2 id="limitations-title">能力边界</h2>
+    <p>声明式检查不能证明事实正确性或内容安全性。</p>
+    <ul>
+      <li>产品只验证你选择的固定规则。</li>
+      <li>产品不执行代码、不修改文件、不访问<span class="cjk-phrase">网页或 MCP</span>。</li>
+      <li>模型自评不会改变验证结果。</li>
+    </ul>
+    <p><a href="/tutorial">阅读完整教程</a></p>
+  </section>
+
+  <div class="workbench-grid">
+    <section class="panel" aria-labelledby="create-title">
+      <h2 id="create-title">新建运行</h2>
+      <div id="form-error-summary" class="error-summary" role="alert"
+           aria-live="assertive" tabindex="-1" hidden></div>
+      <form id="run-form" method="post" action="/api/runs" novalidate>
+        <div class="field-block">
+          <div class="field-label-row">
+            <label for="goal">目标 <span aria-hidden="true">*</span></label>
+            <output id="goal-count" for="goal">0 / 4000 字符</output>
+          </div>
+          <textarea id="goal" name="goal" rows="6" required minlength="1"
+                    aria-describedby="goal-help goal-error"></textarea>
+          <p id="goal-help" class="help-text">必填，1-4000 字符。描述希望模型返回的结果。</p>
+          <p id="goal-error" class="field-error" hidden></p>
+        </div>
+
+        <div class="field-block">
+          <label for="max-iterations">外层尝试预算 <span aria-hidden="true">*</span></label>
+          <input id="max-iterations" name="max_iterations" type="number" value="3"
+                 required min="1" max="5" step="1" inputmode="numeric"
+                 aria-describedby="iterations-help iterations-error">
+          <p id="iterations-help" class="help-text">必填，1-5 次。达到预算后停止。</p>
+          <p id="iterations-error" class="field-error" hidden></p>
+        </div>
+
+        <div class="check-builder" aria-labelledby="checks-title">
+          <div class="section-heading-row">
+            <div>
+              <h3 id="checks-title">确定性检查</h3>
+              <p id="checks-help" class="help-text">必填，添加 1-5 条。类型集合固定且不执行脚本。</p>
+            </div>
+            <button id="add-check" class="button button--secondary" type="button"
+                    aria-describedby="check-limit-message">添加检查</button>
+          </div>
+          <div id="check-list" aria-describedby="checks-help checks-error">
+            <fieldset class="check-row" data-check-row>
+              <legend>检查 1</legend>
+              <div class="check-row__fields">
+                <div class="field-block">
+                  <label for="check-kind-1">检查类型</label>
+                  <select id="check-kind-1" data-check-kind>
+                    <option value="contains">必须包含文本</option>
+                    <option value="not_contains">不得包含文本</option>
+                    <option value="min_chars">最少字符数</option>
+                    <option value="max_chars">最多字符数</option>
+                    <option value="valid_json">必须是有效 JSON</option>
+                    <option value="json_has_keys">JSON 必须包含键</option>
+                  </select>
+                </div>
+                <div class="field-block" data-check-value-block>
+                  <label for="check-value-1" data-check-value-label>需要包含的文本</label>
+                  <input id="check-value-1" data-check-value type="text" required
+                         minlength="1"
+                         aria-describedby="check-help-1 check-error-1">
+                  <p id="check-help-1" class="help-text" data-check-help>必填，1-500 字符，区分大小写。</p>
+                  <p id="check-error-1" class="field-error" data-check-error hidden></p>
+                </div>
+                <button class="button button--danger check-row__remove" data-remove-check
+                        type="button" aria-label="移除检查 1" disabled>移除</button>
+              </div>
+            </fieldset>
+          </div>
+          <p id="check-limit-message" class="help-text">还可添加 4 条检查。</p>
+          <p id="checks-error" class="field-error" hidden></p>
+        </div>
+
+        <button id="submit-run" class="button button--primary" type="submit">创建并开始</button>
+      </form>
+    </section>
+
+    <section class="panel ledger-panel" aria-labelledby="recent-title">
+      <h2 id="recent-title">最近运行</h2>
+      <p id="runs-message" class="help-text" role="status">正在读取本地账本。</p>
+      <div class="table-scroll" tabindex="0" aria-label="最近运行表格，可横向滚动">
+        <table>
+          <caption>按创建时间从新到旧排列。表格过宽时可横向滚动。</caption>
+          <thead>
+            <tr>
+              <th class="ledger-nowrap" scope="col">运行 ID</th>
+              <th class="ledger-goal" scope="col">目标摘要</th>
+              <th class="ledger-nowrap" scope="col">状态</th>
+              <th class="ledger-nowrap" scope="col">尝试 / 预算</th>
+              <th class="ledger-nowrap" scope="col">创建时间</th>
+              <th class="ledger-nowrap" scope="col">详情</th>
+            </tr>
+          </thead>
+          <tbody id="runs-body"></tbody>
+        </table>
+      </div>
+      <button id="retry-runs" class="button button--secondary" type="button" hidden>重试读取</button>
+    </section>
+  </div>
+</main>
+{% endblock %}

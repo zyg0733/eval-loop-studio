@@ -1,0 +1,51 @@
+name: 错误报告
+description: 提交可复现的产品或文档问题
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢报告问题。未公开漏洞请使用 SECURITY.md 中的私密报告入口。
+  - type: checkboxes
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我确认这不是未公开的安全漏洞。
+          required: true
+        - label: 我已移除 API Key、个人信息和本机数据库内容。
+          required: true
+        - label: 我已搜索现有 Issue，没有找到重复报告。
+          required: true
+  - type: input
+    attributes:
+      label: 版本或提交
+      description: 例如 0.1.0 或完整 commit SHA
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: 环境
+      description: 操作系统、Python 版本和 uv 版本
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 复现步骤
+      description: 提供最小、可重复执行的步骤或请求。
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 实际结果
+      description: 可粘贴已脱敏的错误输出。
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 补充信息
+      description: 可选的日志、截图或相关上下文。
