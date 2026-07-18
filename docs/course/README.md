@@ -4,7 +4,12 @@
 `FunctionModel` 模式中观察一次完整运行，再沿着 Pydantic v2 输入边界、Pydantic AI typed
 Agent、Capability、双层预算、确定性验证器和 SQLite 收据读到产品表面。课程使用仓库里已经
 验证过的真实代码，不另造一套与产品脱节的玩具实现。进阶路线再进入 Capability 生命周期、
-Hooks、Pydantic Evals、durable execution 与生产化决策，但不会擅自扩大产品权限。
+Hooks、Pydantic Evals、durable execution 与生产化决策，但不会擅自扩大产品权限。选修实验
+继续完成收据导出、只读重放与 Diff，把审计和版本演进落到可复现证据。
+
+每课统一采用“先预测、再实验、看证据、只改一个变量、解释边界、完成验收”的节奏。使用
+[实验记录模板](lab-notebook-template.md)保存预测与证据，按[课程评分标准](rubrics.md)验收；
+独立回答检查点后，再查看[参考答案](reference-answers.md)。
 
 ## 前置条件
 
@@ -39,6 +44,12 @@ Hooks、Pydantic Evals、durable execution 与生产化决策，但不会擅自�
 接入产品，而是通过离线实验和架构决策掌握三个容易被混淆的边界：Capability 的生命周期与
 Hook 组合、运行时 verifier 与 Evals/可观测性的分层、durable 恢复与外部副作用幂等。
 
+## 7.25–7.75 小时完整实验路线
+
+完成核心和进阶路线后，再学习[第 11 课](11-receipt-replay.md)，总计 435–465 分钟。你会导出
+一个 Run Capsule，验证 task hash，用当前 verifier 重放原 candidate，并解释为什么重放结果
+不能覆盖历史收据。
+
 ## 课程地图
 
 | 课次 | 产出 | 预计用时 |
@@ -54,6 +65,7 @@ Hook 组合、运行时 verifier 与 Evals/可观测性的分层、durable 恢�
 | [08 Capability 生命周期](08-capability-lifecycle.md) | Hooks、按需加载与 per-run 隔离 | 45 分钟 |
 | [09 Evals 与可观测性](09-evals-and-observability.md) | 离线数据集、在线评测与门槛分层 | 45 分钟 |
 | [10 Durable 与生产化](10-durable-production.md) | 崩溃窗口、重放、幂等与上线阻断项 | 60 分钟 |
+| [11 收据重放与 Diff](11-receipt-replay.md) | Run Capsule、只读重放与版本差异 | 50 分钟 |
 
 原始视频主张与出处不在课程里重复展开，统一以[来源审计](../source-audit.md)为准。Pydantic AI
 v2 的框架背景以[官方文章](https://pydantic.dev/articles/pydantic-ai-v2)以及官方
@@ -71,6 +83,17 @@ v2 的框架背景以[官方文章](https://pydantic.dev/articles/pydantic-ai-v2
 这些能力会改变消息、权限、成本或恢复合同，应在明确产品需求后以独立功能和威胁模型学习。
 这里的进阶标准是：能解释机制、运行受控实验、识别失败模式并写出可测试的扩展决策，而不是
 简单打开最多的框架功能。
+
+## 学习产出与反馈
+
+每课应留下三种证据：
+
+1. **机器证据**：命令退出码、API 响应或不可变收据；
+2. **产品证据**：浏览器中真实观察到的状态、候选和逐条检查；
+3. **解释证据**：判决权在哪里、状态为什么改变、当前结论不能证明什么。
+
+课程不会用“测试全绿”替代产品表面观察，也不会用截图替代可复现命令。遇到中断时，从实验
+记录中的版本、唯一变量和最后一条成功命令继续，不需要依赖记忆重建上下文。
 
 ## 完成定义
 
@@ -91,6 +114,13 @@ v2 的框架背景以[官方文章](https://pydantic.dev/articles/pydantic-ai-v2
 - 画出 verifier、pytest、offline eval、online evaluation 与 tracing 的责任边界；
 - 为请求在途、响应后提交前和提交后崩溃分别设计恢复与幂等策略；
 - 列出本机单用户 alpha 走向远程多租户之前的上线阻断项。
+
+完成选修重放实验后，你还应当能够：
+
+- 验证 Run Capsule 中的 task hash；
+- 用当前 verifier 对历史 candidate 做只读重放并产生逐条 Diff；
+- 区分历史收据、重放结果和反事实实验；
+- 解释为什么 task hash 与 Capsule SHA-256 都不是数字签名。
 
 完成每课末尾检查点，并运行：
 

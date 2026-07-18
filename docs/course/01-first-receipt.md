@@ -8,6 +8,21 @@
 - 区分模型候选与宿主验证结论；
 - 观察默认 `FunctionModel` 如何让课程保持确定性。
 
+## 本课产出
+
+- 一张 `PASSED` 运行的逐条检查收据；
+- 一张因为固定 candidate 不满足规则而 `EXHAUSTED` 的收据；
+- 一份运行前预测与实际结果对照表。
+
+## 开始前预测
+
+先复制[实验记录模板](lab-notebook-template.md)，填写下面两行，不要启动运行后再修改：
+
+| 场景 | 预测终态 | 预测 attempt 数 | 预测失败检查 |
+| --- | --- | ---: | --- |
+| 要求有效 JSON 且包含 `name` |  |  |  |
+| 要求 candidate 包含 `Grace` |  |  |  |
+
 ## 动手实验
 
 在项目根启动本机服务：
@@ -46,6 +61,11 @@ curl -s http://127.0.0.1:8000/health
 再次创建一个要求 candidate 包含 `Grace` 的任务。固定候选不满足它，因此终态应是
 `EXHAUSTED`，而不是模型自行宣布成功。
 
+## 完成验证
+
+在两个详情页分别记录 run id、终态、attempt 数量和每条检查的 observed 值。刷新页面后证据
+仍应来自 SQLite 账本，而不是只存在于前端内存。按[课程评分标准](rubrics.md)达到等级 2。
+
 ## 常见错误
 
 - 端口已被占用：按[排错手册](troubleshooting.md#端口已被占用)更换端口，同时修改浏览器地址。
@@ -60,5 +80,7 @@ curl -s http://127.0.0.1:8000/health
 1. `PASSED` 由模型、Pydantic 解析器还是宿主 verifier 决定？
 2. 为什么要求 `Grace` 时会 `EXHAUSTED`？
 3. 页面里哪部分是候选，哪部分才是成功证据？
+
+完成后再核对[参考答案](reference-answers.md#第-1-课)。
 
 下一课：[TaskSpec 与确定性 verifier](02-task-and-verifier.md)。

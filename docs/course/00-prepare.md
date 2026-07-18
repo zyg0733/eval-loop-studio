@@ -8,6 +8,17 @@
 - 在不配置模型密钥的情况下安装项目；
 - 理解为什么课程固定使用 `uv.lock`，而不是追随当天最新版。
 
+## 本课产出
+
+- 一条包含 Python、uv、`pydantic-ai` 与 Git commit 的环境基线记录；
+- 一次不改写锁文件的依赖同步；
+- 一次完全离线于模型提供商的文档测试结果。
+
+## 开始前预测
+
+先在[实验记录模板](lab-notebook-template.md)中写下你预计安装的 `pydantic-ai` 版本，以及
+`uv sync --locked` 是否会修改 `uv.lock`。运行后再核对，不要先读取答案。
+
 ## 动手实验
 
 从 `eval-loop-studio` 项目根执行：
@@ -34,6 +45,12 @@ uv run pytest -q tests/docs
 锁文件。升级属于独立迁移任务，需要重新核对官方
 [Upgrade Guide](https://pydantic.dev/docs/ai/project/changelog/)。
 
+## 完成验证
+
+重新执行 `git status --short`，确认环境同步没有制造未预期的锁文件改动；再按
+[课程评分标准](rubrics.md)保存版本输出和 `tests/docs` 的退出结果。若仓库原本已有改动，只记录
+与本课命令新增的差异，不要覆盖他人的工作。
+
 ## 常见错误
 
 - `uv: command not found`：按 uv 官方安装文档安装，再重新打开终端。
@@ -50,5 +67,7 @@ uv run pytest -q tests/docs
 1. 为什么教程声明版本基线，而不声称未来版本自动兼容？
 2. 默认课程为什么不需要 `OPENAI_API_KEY`？
 3. `uv sync --locked` 与任意升级依赖的目标有什么不同？
+
+完成后再核对[参考答案](reference-answers.md#第-0-课)。
 
 下一课：[跑出第一张收据](01-first-receipt.md)。

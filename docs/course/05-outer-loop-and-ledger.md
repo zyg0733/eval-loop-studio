@@ -8,6 +8,17 @@
 - 理解失败检查如何成为下一轮有界反馈；
 - 区分原子 attempt 收据与无法消除的硬中断窗口。
 
+## 本课产出
+
+- 一条“失败一次、第二次通过”的两轮收敛时间线；
+- 一张状态、反馈、收据和事务边界表；
+- 一份硬中断窗口说明。
+
+## 开始前预测
+
+阅读测试名称但不要读断言，预测下面场景会产生几张收据、第二轮收到什么反馈、最终进入什么
+状态：第一轮 candidate 是 `Grace`，第二轮是 `Ada`，检查要求包含 `Ada`，外层预算为 2。
+
 ## 动手实验
 
 先运行宿主循环与真实临时 SQLite 测试：
@@ -34,6 +45,20 @@ uv run pytest -q tests/integration/test_store_attempts.py
 uv run pytest -q tests/integration/test_store_states.py
 ```
 
+把两轮收敛场景单独跑一遍，测试名本身就是本课的行为合同：
+
+```bash
+uv run pytest -q \
+  tests/unit/test_orchestrator.py::test_run_retries_failed_checks_then_passes_with_two_receipts
+```
+
+读完断言后填写时间线，不要只写最终状态：
+
+| 时点 | candidate | 检查结果 | 下一状态 | 下一轮可见反馈 |
+| --- | --- | --- | --- | --- |
+| attempt 1 提交后 | `Grace` |  |  |  |
+| attempt 2 提交后 | `Ada` |  |  | 不再继续 |
+
 对照 [`schema.py`](../../src/eval_loop_studio/schema.py)查看 runs、attempts、attempt_checks 和
 idempotency 表。注意模型 I/O 发生在事务外，返回后的候选、usage、检查和下一状态才在短事务
 中提交。
@@ -50,6 +75,12 @@ idempotency 表。注意模型 I/O 发生在事务外，返回后的候选、usa
 硬中断仍有明确窗口：如果进程在模型响应返回后、`record_attempt()` 提交前死亡，该次请求可能
 没有收据。当前产品不声称 exactly-once；解决它需要 durable execution 与新的副作用合同。
 
+## 完成验证
+
+两轮时间线必须与测试中的 receipt 数量、candidate 顺序和第二轮 feedback 断言一致。再画出模型
+I/O、verifier 和 `record_attempt()` 三个位置，圈出“响应已返回但收据未提交”的窗口。按
+[课程评分标准](rubrics.md)达到等级 2。
+
 ## 常见错误
 
 - 在模型 I/O 期间持有 SQLite 事务，导致长锁与取消语义混乱。
@@ -62,5 +93,7 @@ idempotency 表。注意模型 I/O 发生在事务外，返回后的候选、usa
 1. verifier 在事务前还是事务内执行？模型 I/O 呢？
 2. 哪些状态可以继续循环，哪些状态必须终止？
 3. 为什么当前收据合同不能宣称“每个已发请求必有一张收据”？
+
+完成后再核对[参考答案](reference-answers.md#第-5-课)。
 
 下一课：[API 与 Web UI](06-api-and-ui.md)。

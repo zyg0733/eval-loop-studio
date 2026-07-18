@@ -11,7 +11,9 @@
 这份文件负责解释完整工程的设计因果。如果你希望边运行边学习，请先进入
 [分课动手课程](course/README.md)：它提供 30 分钟快速路线、4–4.5 小时核心路线与
 6.5–7 小时进阶路线，每课包含学习目标、实验命令、预期结果、常见错误和检查点，并以新增
-`starts_with` 检查作为核心综合作业。
+`starts_with` 检查作为核心综合作业。每课现在还要求先预测、只改变一个主要变量、保存机器与
+产品表面证据，再按统一 rubric 验收；第 11 课是 50 分钟选修实验，完成 Run Capsule、只读
+收据重放与逐条 Diff。
 
 ## 1. 为什么值得学 loop
 
@@ -470,9 +472,10 @@ LLM-as-judge 更适合难以精确定义的质量维度，但要测量评审一�
 judge 成本和评测失败隔离。当前默认不配置 Logfire 或其他远程遥测，因此不能在文档里把“框架
 支持”写成“产品已经收集”。
 
-锁定环境已经包含 `pydantic-evals==2.9.0`。第 9 课用 `EqualsExpected` 跑三条完全离线 case，
-帮助你掌握 API；该演示的 100% 只证明三条预期一致，不代表真实模型的整体质量。完整实验见
-[第 9 课](course/09-evals-and-observability.md)。
+锁定环境已经包含 `pydantic-evals==2.9.0`。第 9 课先用 `EqualsExpected` 跑三条完全离线 case
+掌握 API，再用同一组八条 Cases 比较弱/强 verifier，暴露“合法 JSON 但缺少业务字段”的
+false positive。即使强规则在该固定数据集达到 100%，也只证明它与预注册期望一致，不代表真实
+模型的整体质量。完整实验见[第 9 课](course/09-evals-and-observability.md)。
 
 ## 23. Durable execution、重放与生产边界
 
@@ -500,3 +503,14 @@ API 的 `Idempotency-Key` 只覆盖 endpoint-scoped 客户端命令，不能替�
 TLS、tenant 数据隔离、秘密管理、配额、数据保留/删除、加密备份与恢复演练、schema 迁移、
 遥测脱敏、告警/SLO 与并发 worker 设计都必须单独完成和验证。第 10 课提供崩溃矩阵与 ADR
 模板，见 [Durable execution 与生产化决策](course/10-durable-production.md)。
+
+### 只读收据重放不是恢复执行
+
+恢复执行决定中断后是否继续步骤；收据重放则把已经保存的 task 与 candidate 输入当前 verifier，
+比较新旧逐条检查。后者必须保持只读：历史收据记录当时真正采用的 app、model 和 verifier
+版本，当前重算结果只是新证据，不能覆盖历史事实。
+
+重放应先验证 task hash，再分别比较 `position`、`kind`、`expected`、`observed` 与 `passed`。
+出现 Diff 时要保留两份版本，判断它来自预期迁移、规范化变化、检查顺序还是缺陷。task hash
+和整个 Capsule 的 SHA-256 都只是稳定摘要，不是身份签名。可执行实验见
+[第 11 课：收据重放、Diff 与版本演进](course/11-receipt-replay.md)。

@@ -12,6 +12,18 @@
 - 理解 durable integration 为什么会改变模型调用和工具副作用合同；
 - 为远程多租户部署列出必要的安全、数据和运维门槛。
 
+## 本课产出
+
+- 一张四个崩溃点的故障矩阵；
+- 一份逐边界填写的 durable ADR；
+- 一份 API、workflow 与业务副作用幂等键对照；
+- 一组恢复与事务故障测试证据。
+
+## 开始前预测
+
+对四个崩溃点先预测：提供商是否可能已收到请求、账本是否一定有收据、当前启动恢复会做什么、
+能否安全自动重试。之后再读测试和实现，保留预测错误作为学习证据。
+
 ## 动手实验
 
 先执行当前恢复、状态和事务测试：
@@ -32,6 +44,21 @@ uv run pytest -q tests/security/test_transaction_atomicity.py
 | 请求在途 | 未知，提供商可能已接收 | 无 | `INTERRUPTED`，不自动重放 |
 | 响应返回、提交前 | 是 | 可能无 | `INTERRUPTED`，结果可能丢失 |
 | 原子提交后 | 是 | 有完整收据 | 已提交终态或可继续状态可读 |
+
+把最关键的恢复与事务合同单独运行，作为受控故障注入：
+
+```bash
+uv run pytest -q \
+  tests/e2e/test_cancellation_recovery.py::test_restart_interrupts_queued_and_running_without_resuming
+uv run pytest -q \
+  tests/security/test_transaction_atomicity.py::test_receipt_transaction_rolls_back_every_partial_write
+uv run pytest -q \
+  tests/integration/test_store_states.py::test_restart_interrupts_queued_and_running_work_without_resuming
+```
+
+第一条证明重启不静默续跑；第二条在每个部分写入点注入失败并要求整个 receipt 事务回滚；第三条
+证明持久状态恢复合同。它们不模拟 Provider 已完成但 acknowledgement 丢失，因此 ADR 仍必须
+单独处理“请求在途、结果未知”。
 
 当前选择是保守终结，不声称 exactly-once。HTTP 命令 API 的 `Idempotency-Key` 只能防止同一
 endpoint 的客户端命令重复；它不会替模型提供商创建幂等请求，也不会填补响应与 SQLite 提交
@@ -93,6 +120,12 @@ SLO、并发 worker 设计，以及 durable 重放与外部副作用合同。Cap
 - 你能解释 workflow 恢复为什么不等于任意外部副作用 exactly-once；
 - 你能判断本机教学 alpha 尚不满足远程多租户上线条件。
 
+## 完成验证
+
+按[课程评分标准](rubrics.md)达到等级 3。ADR 的每个崩溃点必须包含：已知事实、未知事实、恢复
+选择、重复成本、稳定幂等键和人工介入条件。只写“使用 Temporal/DBOS/Prefect/Restate”不算
+决策，因为引擎名称没有回答副作用合同。
+
 ## 常见错误
 
 - 把客户端 `Idempotency-Key` 当作模型请求或工具副作用的全局去重键。
@@ -107,5 +140,7 @@ SLO、并发 worker 设计，以及 durable 重放与外部副作用合同。Cap
 2. API 幂等键、workflow event ID 和工具业务幂等键分别保护什么？
 3. durable runtime 要保存或 journal 哪些步骤，才能避免恢复时重复模型成本？
 4. 从本机单用户到远程多租户，哪五项控制是上线阻断项？
+
+完成后再核对[参考答案](reference-answers.md#第-10-课)。
 
 回到[课程首页](README.md)，用核心与进阶“完成定义”复盘整套方法。

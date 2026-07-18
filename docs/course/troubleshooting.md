@@ -102,6 +102,18 @@ durable execution，也不会自动重放 `INTERRUPTED` 运行。看到文档中
 升级已经存在的表。恢复课程基线文件，设计 schema v2 迁移，并用旧 v1 fixture 先写迁移测试。
 不要直接在唯一账本上试验迁移。
 
+## 收据重放找不到 Capsule 或出现 Diff
+
+- `404`：确认从详情页复制的是完整小写 UUID4，并确认服务使用创建该 run 的同一个数据库路径。
+- JSON 解析失败：重新用 `curl --fail --silent --show-error ... -o` 导出，避免把终端提示混入文件。
+- task hash 不一致：停止重放并保留原文件；任务内容或序列化基线可能已改变，不要手工改哈希绕过。
+- `expected at least one GENERATED attempt`：该 run 可能只有生成失败收据；换一个 Demo 通过运行，
+  或按失败收据路径解释 `outcome`、`message` 与可选 usage。
+- `checks_equal=False`：先比较 verifier 版本、规范化规则和逐条字段。Diff 是需要解释的证据，
+  不是修改旧 Capsule 的理由。
+
+Run Capsule 可能包含原任务与 candidate。不要把真实敏感 Capsule 提交到 Git 或公开 issue。
+
 ## 安全边界提醒
 
 六种检查只能证明候选满足声明规则，不证明事实正确性或内容安全性。当前产品也不执行代码、

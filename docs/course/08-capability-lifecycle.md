@@ -12,6 +12,18 @@
 - 用 Hooks 观察一次 run 的生命周期与模型请求边界；
 - 判断为什么当前产品不适合把安全守卫改成按需加载。
 
+## 本课产出
+
+- 一张 Hook 生命周期事件表；
+- 一张 always-on / deferred Capability 对照；
+- 一份 per-run 可变状态风险说明；
+- 一段说明为何当前 guard 不能 deferred 的三层论证。
+
+## 开始前预测
+
+先预测 `before_run`、`before_model_request` 与 `after_model_request` 的顺序和 `run_step`。再判断
+同一个 Capability 实例连续运行两次时，可变字段会不会自动隔离。记录后再执行实验。
+
 ## 动手实验
 
 先确认锁定版本的真实 API，而不是凭记忆套用旧版示例：
@@ -100,6 +112,10 @@ PY
 instructions 在模型主动加载前不存在；加载本身是模型工具调用，会先撞上本产品的
 `tool_calls_limit=0`；即使放开这个限制，`request_limit=1` 也没有第二次请求预算来生成候选。
 
+做一个受控变体：把 Hook 实验中的 `agent.run_sync("hello")` 连续执行两次，但不要新增工具、
+重试或外部 I/O。分别记录每次 run 的事件，并回答：事件列表是全局累积，还是框架自动为你清空？
+这个结果说明“Hook 闭包状态”和“Agent run 状态”不是同一个生命周期。
+
 ## 预期结果
 
 - 运行时显示 `AbstractCapability.for_run` 是异步方法；
@@ -108,6 +124,12 @@ instructions 在模型主动加载前不存在；加载本身是模型工具调�
 - 你能解释“Capability 定义在代码，按需加载状态在消息历史”两种状态的区别；
 - 你能指出当前安全守卫必须始终启用的三层理由：安全时机、零工具与单请求预算；
 - 产品代码与权限均未改变。
+
+## 完成验证
+
+机器证据包括真实 API 签名和两次离线 Hook 事件；解释证据必须区分 Capability 定义、per-run
+实例、消息历史里的 loaded ID 和 Hook 闭包状态。按[课程评分标准](rubrics.md)达到等级 3，同时
+确认产品代码、数据库和权限没有变化。
 
 ## 常见错误
 
@@ -123,5 +145,7 @@ instructions 在模型主动加载前不存在；加载本身是模型工具调�
 2. deferred instructions 为什么可能进入客户端可见的消息历史？
 3. 多个 Hook 的 `before_*`、`after_*` 与 `wrap_*` 分别按什么顺序组合？
 4. 当前产品若启用 deferred guard，会同时破坏哪三个合同？
+
+完成后再核对[参考答案](reference-answers.md#第-8-课)。
 
 下一课：[Pydantic Evals 与可观测性分层](09-evals-and-observability.md)。

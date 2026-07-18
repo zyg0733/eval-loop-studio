@@ -104,6 +104,21 @@ offline eval 在部署前对策划、版本化的数据集运行；online evalua
 恢复时再次交付事件或重新执行步骤。安全重放要求区分纯计算、已持久化结果和外部副作用，并为
 副作用提供稳定业务幂等键或补偿/人工确认策略。
 
+## Run Capsule
+
+从详情 API 导出的只读运行快照，包含 run、任务、版本、attempt 与逐条检查证据。它用于本机
+学习、重放和 Diff，不是签名归档，也不应包含或公开传播秘密与受监管数据。
+
+## receipt replay / 收据重放
+
+把历史 task 与已保存 candidate 输入当前 verifier，产生一份新的比较结果。它不同于恢复执行：
+不会继续原 run、增加 attempt 或覆盖历史收据。失败 attempt 没有 candidate，必须单独解释。
+
+## Diff
+
+历史检查收据与当前重放结果的逐字段差异。合法 Diff 可能来自有意版本迁移、规范化规则或检查
+顺序变化；发现差异后应保留两份证据并解释原因，不能直接修改旧收据消除差异。
+
 ## 终态
 
 不再继续外层循环的状态：`PASSED`、`EXHAUSTED`、`FAILED`、`CANCELLED`、`INTERRUPTED`。

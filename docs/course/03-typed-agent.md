@@ -8,6 +8,17 @@
 - 区分宿主侧 typed deps 和模型实际看到的消息；
 - 用 `FunctionModel` 验证消息、结构化输出和 usage，而不请求真实 LLM。
 
+## 本课产出
+
+- 一张“宿主 deps / 模型消息 / 结构化输出”职责对照表；
+- 一次 `FunctionModel` 测试证据；
+- 对空历史与每轮新 deps 的解释。
+
+## 开始前预测
+
+在读 `agent.py` 前先回答：如果只把任务放进 `RunDeps`，但不发送 JSON 用户消息，当前模型能否
+看见 `goal`？再预测连续两次 `generate()` 会有几条历史消息。把理由写入实验记录。
+
 ## 动手实验
 
 运行完整 Agent 单元测试：
@@ -58,6 +69,12 @@ result = await agent.run(
 typed deps 不会自动变成模型上下文。当前项目没有工具或动态 instructions 读取 deps，所以模型
 之所以看见任务，是因为同一个 `GenerationContext` 被显式序列化为 JSON 用户消息。
 
+## 完成验证
+
+画出三栏表：`RunDeps` 保存什么、JSON 用户消息暴露什么、`AttemptOutput` 接受什么。运行
+`tests/unit/test_agent.py` 后，用测试名称指出哪条证据保护空历史和单次请求。按
+[课程评分标准](rubrics.md)达到等级 2。
+
 ## 常见错误
 
 - 误以为 `deps_type` 会把依赖内容自动发给模型；它只建立宿主侧类型合同。
@@ -70,5 +87,7 @@ typed deps 不会自动变成模型上下文。当前项目没有工具或动态
 1. `RunDeps` 和 `AttemptOutput` 分别约束哪一侧？
 2. 模型在哪里真正收到 `goal` 和 `checks`？
 3. 为什么 Agent 可以复用，而 `RunDeps` 必须每次新建？
+
+完成后再核对[参考答案](reference-answers.md#第-3-课)。
 
 下一课：[Capability 与双层预算](04-capability-and-budgets.md)。

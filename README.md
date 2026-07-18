@@ -94,13 +94,19 @@ uv run pytest -q
 ## 学习路径
 
 1. 想先动手时，从[分课动手课程](docs/course/README.md)开始；它提供 30 分钟快速路线、
-   4–4.5 小时核心路线与 6.5–7 小时进阶路线，包含逐课实验、预期结果、排错和综合作业。
+   4–4.5 小时核心路线、6.5–7 小时进阶路线和 50 分钟收据重放选修实验。课程包含运行前预测、
+   控制变量、逐课验收、参考答案、排错和综合作业。
 2. 再读[来源审计](docs/source-audit.md)，区分仓库、官方文档、访谈、观点和预印本。
 3. 用[原理教程](docs/tutorial.md)串起固定验证器、typed Agent、Capability、双层预算、
    API、UI、测试、Capability/Hooks 生命周期、Evals 分层和 durable production 决策。
 4. 对照真实实现入口：[领域模型](src/eval_loop_studio/domain.py)、
    [Agent](src/eval_loop_studio/agent.py)、[外层循环](src/eval_loop_studio/orchestrator.py)、
    [SQLite Store](src/eval_loop_studio/store.py) 与 [App Factory](src/eval_loop_studio/app.py)。
+
+课程学习证据使用[实验记录模板](docs/course/lab-notebook-template.md)整理，并按
+[课程评分标准](docs/course/rubrics.md)验收。独立完成检查点后可核对
+[参考答案](docs/course/reference-answers.md)；重放实验见
+[第 11 课](docs/course/11-receipt-replay.md)。
 
 服务运行时也可打开 [http://127.0.0.1:8000/tutorial](http://127.0.0.1:8000/tutorial)；
 它以纯 `text/markdown` 返回同一教程，不执行其中 HTML 或脚本。教程会同时打包进 wheel，
